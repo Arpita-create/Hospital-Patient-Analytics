@@ -1,97 +1,366 @@
-# Healthcare Data Analytics
 
-A beginner-friendly data analytics project on a hospital patient dataset
-(17,498 records). The project uses **SQL** for cleaning and business queries,
-and **Python (Pandas, NumPy, Matplotlib, Seaborn)** for exploration and charts.
+
+## Project Overview
+
+This project presents an end-to-end analysis of a synthetic hospital patient dataset containing **17,498 records**.
+
+The project uses:
+
+* **SQL** for database creation, data-quality checks, cleaning, transformation, and business queries
+* **Pandas and NumPy** for exploratory data analysis
+* **Matplotlib and Seaborn** for data visualization
+
+
+The analysis focuses on patient demographics, hospital departments, diagnoses, treatments, billing, admission status, and length of stay.
+
+> The dataset is synthetic and intended for learning and portfolio demonstration. The results should not be interpreted as real medical findings.
+
+---
 
 ## Dataset
 
-`healthcare_data.csv` has one row per patient visit with these columns:
+The project uses the **Healthcare Data CSV** dataset published by **datarspectrum** on Kaggle.
 
-`patient_id, first_name, last_name, age, gender, phone, email, department,
-diagnosis, treatment, admission_date, discharge_date, status, bill_amount`
+Each row represents a patient visit.
 
-Source: Kaggle - "Healthcare Data CSV" by datarspectrum.
+### Available Columns
 
-## Project structure
-
+```text
+patient_id
+first_name
+last_name
+age
+gender
+phone
+email
+department
+diagnosis
+treatment
+admission_date
+discharge_date
+status
+bill_amount
 ```
-.
-├── 01_setup_and_cleaning.sql   # create the database, load the CSV, clean it
-├── 02_analysis_queries.sql     # business analysis queries
-├── healthcare_analysis.py      # Pandas/NumPy analysis + charts
-├── healthcare_data.csv         # the dataset
+
+---
+
+## Project Structure
+
+```text
+Health Data Analytics/
+│
+├── 01_setup_and_cleaning.sql
+├── 02_analysis_queries.sql
+├── healthcare_analysis.py
+├── healthcare_data.csv
 ├── requirements.txt
-├── charts/                     # charts saved by the Python script
-└── README.md
+├── README.md
+│
+└── charts/
+    ├── 01_patients_by_department.png
+    ├── 02_patients_by_diagnosis.png
+    ├── 03_gender_split.png
+    ├── 04_patient_status.png
+    ├── 05_age_distribution.png
+    ├── 06_bill_distribution.png
+    ├── 07_revenue_by_department.png
+    └── 08_monthly_admissions.png
 ```
 
-## Tools
+---
 
-- MySQL 8 (for the SQL part)
-- Python 3.9+ with pandas, numpy, matplotlib, seaborn, squarify
+## Tools and Technologies
 
-## How to run
 
-**SQL part**
 
-1. Open `01_setup_and_cleaning.sql` in MySQL (VS Code SQLTools, MySQL Workbench,
-   or the command line) and run it. It creates the `healthcare` database, loads
-   the CSV into a `patients` table, runs some data-quality checks, and adds two
-   helper columns (`length_of_stay` and `age_group`).
-2. Run `02_analysis_queries.sql` to get the business results.
+| Tool        | Purpose                                 |
+| ----------- | --------------------------------------- |
+| MySQL 8     | Data cleaning and analysis queries      |
+| Python 3.9+ | Data analysis and visualization         |
+| Pandas      | Data loading, cleaning, and aggregation |
+| NumPy       | Numerical operations                    |
+| Matplotlib  | Core chart creation                     |
+| Seaborn     | Statistical visualization               |                |
+| VS Code     | Project development                     |
 
-**Python part**
+---
 
+## Data-Cleaning Process
+
+The dataset was examined and prepared using both SQL and Python.
+
+### Cleaning Steps
+
+* Checked for missing values
+* Checked for duplicate patient IDs
+* Converted admission and discharge fields into valid date formats
+* Identified records with invalid date sequences
+* Calculated patient length of stay
+* Created patient age groups
+* Verified billing values
+* Standardized the dataset for analysis
+
+### Date-Quality Finding
+
+A total of **4,382 records** had a discharge date earlier than the admission date.
+
+These records were retained because this is a practice dataset. However, their calculated length of stay was set to blank so that invalid values would not distort the analysis.
+
+### Engineered Columns
+
+#### Length of Stay
+
+```text
+discharge_date - admission_date
 ```
-pip install -r requirements.txt
+
+#### Age Groups
+
+| Age          | Group  |
+| ------------ | ------ |
+| Below 18     | Child  |
+| 18–59        | Adult  |
+| 60 and above | Senior |
+
+---
+
+## SQL Analysis
+
+The SQL section contains straightforward queries without window functions.
+
+The analysis includes:
+
+* Total patient records
+* Patients by department
+* Revenue by department
+* Patients by diagnosis
+* Average bill by diagnosis
+* Gender distribution
+* Age-group distribution
+* Patient status distribution
+* Treatments and average treatment cost
+* Average length of stay by department
+* Monthly admission trends
+
+### Example Query
+
+```sql
+SELECT
+    department,
+    COUNT(*) AS total_patients,
+    ROUND(SUM(bill_amount), 2) AS total_revenue
+FROM patients
+GROUP BY department
+ORDER BY total_revenue DESC;
+```
+
+---
+
+## Python Analysis
+
+The Python script performs the following tasks:
+
+1. Loads the healthcare dataset
+2. Reviews the dataset structure
+3. Handles date columns
+4. Calculates length of stay
+5. Creates patient age groups
+6. Produces summary statistics
+7. Generates and saves eight visualizations
+
+Run the script using:
+
+```bash
 python healthcare_analysis.py
 ```
 
-This prints a short summary and saves the charts into the `charts/` folder.
+The generated images are saved automatically inside the `charts` folder.
 
-## Cleaning steps
+---
 
-- Checked for missing values and duplicate patient IDs (none found).
-- Found 4,382 records where the discharge date was before the admission date.
-  These are kept but flagged - their length of stay is set to blank so they
-  don't distort the stay analysis.
-- Added `length_of_stay` (discharge minus admission, in days).
-- Added `age_group` (Child under 18, Adult 18-59, Senior 60+).
+## Visualizations
 
-## What the analysis covers
+### 1. Patients by Department
 
-- Patients and revenue by department
-- Most common diagnoses and their average bills
-- Gender and age-group breakdown
-- Patient status (admitted / under treatment / discharged)
-- Treatment types and their average cost
-- Average length of stay by department
-- Admissions over time (by month)
+A bar chart comparing patient volume across hospital departments.
 
-## Key insights
+![Patients by Department](charts/01_patients_by_department.png)
 
-- Patients are spread fairly evenly across the seven departments, so total
-  revenue tracks patient volume - Orthopedics leads on both.
-- Average bills are similar across diagnoses (roughly 99k-103k), with Cancer
-  the highest and "Healthy" visits the lowest.
-- Adults (18-59) are the largest age group, followed by seniors, then children;
-  the average patient age is about 45.
-- Length of stay is broadly similar across departments.
+---
 
-*Note: this is a synthetic practice dataset, so the figures are for skill
-demonstration rather than real medical conclusions.*
+### 2. Patients by Diagnosis
 
-## Charts
+A lollipop chart showing the most common diagnoses in the dataset.
 
-Running the Python script saves 8 charts to `charts/`. Each one matches a query
-from `02_analysis_queries.sql`, and each uses a style that suits its data:
+![Patients by Diagnosis](charts/02_patients_by_diagnosis.png)
 
-1. Patients by department - bar chart
-2. Patients by diagnosis - lollipop chart
-3. Gender split - pie chart
-4. Patient status - donut chart
-5. Age distribution - histogram
-6. Bill amount distribution - density curve
-7. Revenue share by department - treemap
-8. Admissions by month - line chart
+---
+
+### 3. Gender Distribution
+
+A pie chart showing the proportion of patients by gender.
+
+![Gender Distribution](charts/03_gender_split.png)
+
+---
+
+### 4. Patient Status
+
+A donut chart comparing admitted, discharged, and under-treatment patients.
+
+![Patient Status](charts/04_patient_status.png)
+
+---
+
+### 5. Age Distribution
+
+A histogram showing the distribution of patient ages.
+
+![Age Distribution](charts/05_age_distribution.png)
+
+---
+
+### 6. Bill Amount Distribution
+
+A density chart illustrating the spread of hospital bill amounts.
+
+![Bill Amount Distribution](charts/06_bill_distribution.png)
+
+---
+
+### 7. Revenue Share by Department
+
+A treemap comparing each department's contribution to total hospital revenue.
+
+![Revenue by Department](charts/07_revenue_by_department.png)
+
+---
+
+### 8. Monthly Admissions
+
+A line chart showing patient admission trends over time.
+
+![Monthly Admissions](charts/08_monthly_admissions.png)
+
+---
+
+## Key Insights
+
+### Department Performance
+
+Patients are distributed relatively evenly across the seven hospital departments. Therefore, departments with higher patient volumes also tend to generate more revenue.
+
+**Orthopedics records the highest patient volume and total revenue.**
+
+### Diagnosis and Billing
+
+Average bill amounts are relatively similar across diagnoses, generally ranging from approximately **99,000 to 103,000**.
+
+* Cancer records the highest average bill
+* Healthy visits record the lowest average bill
+
+### Patient Demographics
+
+* Adults aged 18–59 form the largest patient group
+* Seniors are the second-largest group
+* Children represent the smallest group
+* The average patient age is approximately 45 years
+
+### Length of Stay
+
+Average length of stay is broadly similar across hospital departments after excluding records with invalid date sequences.
+
+### Revenue Pattern
+
+Departmental revenue is mainly influenced by patient volume because average bill values do not vary substantially between departments and diagnoses.
+
+---
+
+## How to Run the Project
+
+### 1. Download the Dataset
+
+Download `healthcare_data.csv` from the Kaggle dataset page and place it inside the project folder.
+
+### 2. Install Python Libraries
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Run the SQL Cleaning Script
+
+Open the following file in MySQL Workbench, VS Code SQLTools, or the MySQL command line:
+
+```text
+01_setup_and_cleaning.sql
+```
+
+The script will:
+
+* Create the `healthcare` database
+* Create the `patients` table
+* Load the CSV file
+* Run data-quality checks
+* Add `length_of_stay`
+* Add `age_group`
+
+### 4. Run the SQL Analysis
+
+```text
+02_analysis_queries.sql
+```
+
+### 5. Run the Python Analysis
+
+```bash
+python healthcare_analysis.py
+```
+
+---
+
+## Requirements
+
+```text
+pandas
+numpy
+matplotlib
+seaborn
+squarify
+```
+
+---
+
+## Skills Demonstrated
+
+* SQL data cleaning
+* SQL aggregate queries
+* Database creation and CSV loading
+* Exploratory data analysis
+* Pandas data manipulation
+* NumPy numerical operations
+* Data-quality assessment
+* Feature engineering
+* Data visualization
+* Healthcare business analysis
+* Insight generation
+* Project documentation
+
+---
+
+
+---
+
+## Disclaimer
+
+This project uses a synthetic practice dataset. Patient names, diagnoses, treatments, billing figures, and hospital records do not represent actual individuals or healthcare institutions.
+
+The project is intended only for data-analysis learning and portfolio demonstration.
+
+
+
+### Developed as a Healthcare Data Analytics Portfolio Project
+
+<img src="https://capsule-render.vercel.app/api?type=waving&height=120&section=footer&color=gradient" width="100%"/>
+
+</div>
